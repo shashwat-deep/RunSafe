@@ -31,6 +31,31 @@ PIPELINE_FILENAME = "xgboost_pipeline.pkl"
 METADATA_FILENAME = "xgboost_metadata.json"
 
 
+def load_training_frame(engine: object) -> pd.DataFrame:
+    """Labelled training rows (users joined to logs) as a feature frame."""
+    from sqlalchemy import select
+
+    from runsafe.db.models import DailyLog, User
+
+    stmt = (
+        select(
+            User.age,
+            User.foot_morphology,
+            User.medical_history,
+            User.average_weekly_mileage,
+            DailyLog.previous_week_km,
+            DailyLog.trailing_week_km,
+            DailyLog.mileage_spike_pct,
+            DailyLog.average_rpe,
+            DailyLog.max_pain_score,
+            DailyLog.injury_risk_level.label(TARGET_COLUMN),
+        )
+        .join(User, DailyLog.user_id == User.id)
+        .where(DailyLog.injury_risk_level.is_not(None))
+    )
+    return pd.read_sql(stmt, engine)
+
+
 def build_pipeline() -> Pipeline:
     preprocessor = ColumnTransformer(
         transformers=[

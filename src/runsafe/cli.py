@@ -44,32 +44,11 @@ def serve(
 @app.command()
 def train() -> None:
     """Train the foundational XGBoost model from labelled logs in the database."""
-    import pandas as pd
-    from sqlalchemy import select
-
     from runsafe.config import get_settings
     from runsafe.db.engine import get_engine
-    from runsafe.db.models import DailyLog, User
-    from runsafe.ml.features import TARGET_COLUMN
-    from runsafe.ml.foundational import train_foundational_model
+    from runsafe.ml.foundational import load_training_frame, train_foundational_model
 
-    stmt = (
-        select(
-            User.age,
-            User.foot_morphology,
-            User.medical_history,
-            User.average_weekly_mileage,
-            DailyLog.previous_week_km,
-            DailyLog.trailing_week_km,
-            DailyLog.mileage_spike_pct,
-            DailyLog.average_rpe,
-            DailyLog.max_pain_score,
-            DailyLog.injury_risk_level.label(TARGET_COLUMN),
-        )
-        .join(User, DailyLog.user_id == User.id)
-        .where(DailyLog.injury_risk_level.is_not(None))
-    )
-    df = pd.read_sql(stmt, get_engine())
+    df = load_training_frame(get_engine())
     metrics = train_foundational_model(df, get_settings().model_dir)
     typer.echo(
         f"Trained. accuracy={metrics['test_accuracy']:.4f} f1={metrics['test_f1_macro']:.4f}"
