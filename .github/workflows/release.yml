@@ -1,0 +1,28 @@
+name: Release
+
+# Semantic versioning + changelog + GitHub release drafting, driven by
+# Conventional Commits on main (python-semantic-release).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - name: Semantic release (version, changelog, tag, GitHub release)
+        run: uvx python-semantic-release version --changelog --push --vcs-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -53,9 +53,7 @@ def model_dir(trained_model_dir: Path, tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def app_env(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model_dir: Path
-) -> Iterator[None]:
+def app_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, model_dir: Path) -> Iterator[None]:
     """Point the application at a fresh database and isolated directories."""
     monkeypatch.setenv("RUNSAFE_ENVIRONMENT", "test")
     monkeypatch.setenv("RUNSAFE_DATABASE_URL", f"sqlite:///{tmp_path}/test.db")

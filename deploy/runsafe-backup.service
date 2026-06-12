@@ -1,0 +1,9 @@
+[Unit]
+Description=RunSafe nightly backup (database + model artifacts)
+
+[Service]
+Type=oneshot
+User=runsafe
+WorkingDirectory=/opt/runsafe
+EnvironmentFile=-/opt/runsafe/.env
+ExecStart=/opt/runsafe/scripts/backup.sh /var/backups/runsafe

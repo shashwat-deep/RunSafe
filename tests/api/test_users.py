@@ -1,6 +1,6 @@
 """User endpoints: creation, validation, stats."""
 
-from datetime import date, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def test_create_user_returns_201_with_id(client):
@@ -54,7 +54,7 @@ def test_stats_for_new_user_reports_backfill(client):
         },
     )
     uid = response.json()["id"]
-    today = date.today()
+    today = datetime.now(UTC).date()
     for offset, km in enumerate([12.0, 12.0, 12.0]):
         client.post(
             f"/api/v1/users/{uid}/logs",
@@ -72,7 +72,7 @@ def test_stats_for_new_user_reports_backfill(client):
 
 
 def test_stats_cache_invalidated_by_new_log(client, user_id):
-    today = date.today().isoformat()
+    today = datetime.now(UTC).date().isoformat()
     first = client.get(f"/api/v1/users/{user_id}/stats").json()
     assert first["acute_7day_load"] == 0.0
     client.post(

@@ -1,10 +1,10 @@
 """Recommendation pipeline: real inference, guardrail, SHAP, persistence."""
 
-from datetime import date, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def _log_days(client, user_id, schedule):
-    today = date.today()
+    today = datetime.now(UTC).date()
     n = len(schedule)
     for i, (km, rpe, pain) in enumerate(schedule):
         response = client.post(

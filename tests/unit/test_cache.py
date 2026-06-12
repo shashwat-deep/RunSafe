@@ -19,7 +19,7 @@ def test_expiry() -> None:
     cache = InMemoryTTLCache()
     cache.set("k", "v", ttl_seconds=60)
     # Reach inside to expire deterministically instead of sleeping
-    expires_at, payload = cache._store["k"]
+    _expires_at, payload = cache._store["k"]
     cache._store["k"] = (time.monotonic() - 1, payload)
     assert cache.get("k") is None
 

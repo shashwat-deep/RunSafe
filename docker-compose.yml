@@ -1,0 +1,68 @@
+# Production-shaped local deployment: API + self-hosted Redis cache.
+# Self-healing via restart policies and healthchecks.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      RUNSAFE_ENVIRONMENT: production
+      RUNSAFE_DATABASE_URL: sqlite:////data/run_safe.db
+      RUNSAFE_REDIS_URL: redis://redis:6379/0
+      RUNSAFE_RATE_LIMIT: 60/minute
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - runsafe-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+  # Nightly backups of the shared data volume (profile: ops)
+  backup:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    profiles: ["ops"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          /app/scripts/backup.sh /data/backups || echo "backup failed" >&2
+          sleep 86400
+        done
+    environment:
+      RUNSAFE_DATABASE_URL: sqlite:////data/run_safe.db
+      RUNSAFE_MODEL_DIR: /data/models
+    volumes:
+      - runsafe-data:/data
+    restart: unless-stopped
+
+volumes:
+  runsafe-data:
