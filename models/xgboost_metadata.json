@@ -1,14 +1,25 @@
 {
-    "objective": "multi:softprob",
-    "classes": [
-        "High",
-        "Low",
-        "Medium"
-    ],
-    "encoded_values": [
-        0,
-        1,
-        2
-    ],
-    "test_accuracy": 0.9988741908246552
+  "objective": "multi:softprob",
+  "class_order": [
+    "Low",
+    "Medium",
+    "High"
+  ],
+  "features": [
+    "age",
+    "average_weekly_mileage",
+    "previous_week_km",
+    "trailing_week_km",
+    "mileage_spike_pct",
+    "average_rpe",
+    "max_pain_score",
+    "foot_morphology",
+    "medical_history"
+  ],
+  "trained_at": "2026-06-12T09:51:31.318129+00:00",
+  "sklearn_version": "1.9.0",
+  "xgboost_version": "3.2.0",
+  "test_accuracy": 0.9921383647798742,
+  "test_f1_macro": 0.9947332293291732,
+  "n_train_rows": 2540.0
 }

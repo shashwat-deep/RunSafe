@@ -131,6 +131,11 @@ module = [
 ignore_missing_imports = true
 follow_untyped_imports = true
 
+# Boundary modules that call into untyped ML libraries (sklearn, shap, joblib)
+[[tool.mypy.overrides]]
+module = ["runsafe.ml.foundational", "runsafe.ml.explainer"]
+disallow_untyped_calls = false
+
 # ---------------------------------------------------------------------------
 # pytest + coverage
 # ---------------------------------------------------------------------------
