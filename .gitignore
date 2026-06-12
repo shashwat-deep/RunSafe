@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Runtime state — regenerate, never commit
+*.db
+*.db-journal
+*.sqlite3
+logs/
+backups/
+
+# Trained model artifacts — regenerate via `runsafe train`
+models/*.pkl
+models/*.pt
+models/n1_weights/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
